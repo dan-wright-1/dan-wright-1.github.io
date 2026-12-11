@@ -3,12 +3,13 @@
 import { useEffect, useRef, useState } from 'react';
 
 // A simulation of the AdventureWorks pipeline's real cadence, sped up.
-// In the real system the generator writes 50 orders every 10 s, the processor
-// polls every 10 s, and Snowflake tasks load the stages every minute.
+// In the real system the generator writes 50 orders (about 210 line items) and one
+// chat every 10 s, the processor polls every 10 s, and a Snowflake task loads the
+// stages every minute. dbt runs on demand there; here it follows each load.
 
 export const SPEED = 4;
 const TICK_MS = 10_000 / SPEED; // one processor cycle
-const LOAD_EVERY = 6; // Snowflake tasks run every 6th processor cycle (1 minute)
+const LOAD_EVERY = 6; // the Snowflake task runs every 6th processor cycle (1 minute)
 
 export type Stage = 'generate' | 'extract' | 'load' | 'transform' | 'report';
 export const STAGES: Stage[] = ['generate', 'extract', 'load', 'transform', 'report'];
@@ -21,7 +22,7 @@ export type SimState = {
   filesInStages: number;
   rowsInStages: number;
   rowsLoaded: number;
-  unifiedOrders: number;
+  modeledOrders: number;
   stage: Stage;
   /** Increments every time a stage fires, so views can react even when the stage repeats. */
   pulse: number;
@@ -35,8 +36,8 @@ const MAX_EVENTS = 40;
 // the generator's first write and the processor's first upload. Fixed numbers
 // (not random) so the server-rendered HTML matches what the browser hydrates.
 const SEED_ORDERS = 50;
-const SEED_CHATS = 3;
-const SEED_LINES = 120;
+const SEED_CHATS = 1;
+const SEED_LINES = 210;
 const SEED_ROWS = SEED_ORDERS + SEED_LINES + SEED_CHATS;
 
 const initial: SimState = {
@@ -45,12 +46,12 @@ const initial: SimState = {
   filesInStages: 3,
   rowsInStages: SEED_ROWS,
   rowsLoaded: 0,
-  unifiedOrders: 0,
+  modeledOrders: 0,
   stage: 'extract',
   pulse: 2,
   events: [
     { id: 2, stage: 'extract', title: `3 batches uploaded (${SEED_ROWS} rows)`, detail: 'processor → @orders, @order_details, @chat stages', at: 10 },
-    { id: 1, stage: 'generate', title: `${SEED_ORDERS} orders, ${SEED_CHATS} chats written`, detail: 'generator → PostgreSQL + MongoDB', at: 10 },
+    { id: 1, stage: 'generate', title: `${SEED_ORDERS} orders, ${SEED_CHATS} chat written`, detail: 'generator → PostgreSQL + MongoDB', at: 10 },
   ],
   elapsed: 10,
 };
@@ -79,11 +80,11 @@ export function usePipelineSim(active: boolean): SimState {
       tick.current += 1;
       const n = tick.current;
       const orders = 50;
-      const lines = 90 + Math.floor(Math.random() * 60);
-      const chats = 2 + Math.floor(Math.random() * 5);
+      const lines = 130 + Math.floor(Math.random() * 160);
+      const chats = 1;
 
       setState((s) => ({ ...s, elapsed: s.elapsed + 10 }));
-      fire('generate', `${orders} orders, ${chats} chats written`, 'generator → PostgreSQL + MongoDB', (s) => ({
+      fire('generate', `${orders} orders, ${chats} chat written`, 'generator → PostgreSQL + MongoDB', (s) => ({
         ordersGenerated: s.ordersGenerated + orders,
         chatsGenerated: s.chatsGenerated + chats,
       }));
@@ -98,20 +99,20 @@ export function usePipelineSim(active: boolean): SimState {
 
       if (n % LOAD_EVERY === 0) {
         later(TICK_MS * 0.6, () =>
-          fire('load', 'COPY INTO raw tables, stages cleared', 'Snowflake tasks (every minute)', (s) => ({
+          fire('load', 'COPY INTO raw tables, loaded files purged', 'Snowflake task (every minute)', (s) => ({
             rowsLoaded: s.rowsLoaded + s.rowsInStages,
             rowsInStages: 0,
             filesInStages: 0,
           })),
         );
         later(TICK_MS * 0.75, () => {
-          const merged = pendingOrders.current;
+          const modeled = pendingOrders.current;
           pendingOrders.current = 0;
-          fire('transform', `${merged} new orders merged`, 'dbt: nest line items, UNION ALL with history', (s) => ({
-            unifiedOrders: s.unifiedOrders + merged,
+          fire('transform', `${modeled} new orders modeled`, 'dbt: nest line items, keep the latest version', (s) => ({
+            modeledOrders: s.modeledOrders + modeled,
           }));
         });
-        later(TICK_MS * 0.9, () => fire('report', '30-day sales by country refreshed', 'dashboard model', () => ({})));
+        later(TICK_MS * 0.9, () => fire('report', '30-day sales by territory refreshed', 'dashboard model', () => ({})));
       }
     };
 

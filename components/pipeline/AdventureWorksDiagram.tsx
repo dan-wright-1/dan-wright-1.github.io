@@ -24,10 +24,10 @@ export default function AdventureWorksDiagram() {
         <title id="awd-t">AdventureWorks real-time sales pipeline, animated</title>
         <desc id="awd-d">
           A data generator writes orders to PostgreSQL and chat logs to MongoDB. A Python processor polls both every 10
-          seconds and uploads CSV or JSON batches to three Snowflake stages. Snowflake tasks copy the stages into raw
-          tables every minute and clear them. dbt rebuilds new orders into the nested historical shape, unions them with
-          historical orders, cleans chat logs, and feeds a 30-day sales by country dashboard model. Rows and batches
-          stream continuously along the arrows.
+          seconds and uploads CSV or JSON batches to three Snowflake stages. One Snowflake task checks every minute
+          and, only when new files have arrived, copies them into raw tables and clears them. dbt nests each order&apos;s
+          line items, keeps the latest version, adds the shipping method, cleans chat logs, and feeds a 30-day sales by
+          territory dashboard model. Rows and batches stream continuously along the arrows.
         </desc>
         <defs>
           <marker id="aw-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
@@ -90,7 +90,7 @@ export default function AdventureWorksDiagram() {
 
         {/* ===== Snowflake ===== */}
         <rect className="aw-zone" x="440" y="60" width="780" height="480" rx="4" />
-        <text className="aw-zlabel" x="456" y="84">SNOWFLAKE · KOALA_DB</text>
+        <text className="aw-zlabel" x="456" y="84">SNOWFLAKE · ADVENTURE_DB</text>
 
         <Table id="s1" x={460} y={104} name="@orders_stage" sub="CSV batches" />
         <Table id="s2" x={460} y={194} name="@order_details_stage" sub="CSV batches" />
@@ -118,10 +118,10 @@ export default function AdventureWorksDiagram() {
 
         <g>
           <rect className="aw-note" x="460" y="384" width="340" height="98" rx="3" />
-          <text className="aw-title" x="476" y="410">Snowflake tasks, every minute</text>
-          <text className="aw-sub" x="476" y="432">COPY INTO each raw table, then a child task</text>
-          <text className="aw-sub" x="476" y="452">(chained with AFTER) REMOVEs the stage files,</text>
-          <text className="aw-small" x="476" y="472">so no file is loaded twice</text>
+          <text className="aw-title" x="476" y="410">One Snowflake task, every minute</text>
+          <text className="aw-sub" x="476" y="432">Skips the run when no new files have arrived,</text>
+          <text className="aw-sub" x="476" y="452">so quiet minutes use no warehouse credits</text>
+          <text className="aw-small" x="476" y="472">COPY INTO, then PURGE clears the files</text>
         </g>
 
         {/* dbt */}
@@ -132,7 +132,7 @@ export default function AdventureWorksDiagram() {
           <rect className="aw-hot" x="836" y="132" width="184" height="104" rx="3" />
           <text className="aw-title" x="850" y="158">Rebuild orders</text>
           <text className="aw-sub" x="850" y="180">nest each order&apos;s line items,</text>
-          <text className="aw-sub" x="850" y="198">matching the old format</text>
+          <text className="aw-sub" x="850" y="198">keep the latest version</text>
           <text className="aw-small" x="850" y="222">ARRAY_AGG(OBJECT_CONSTRUCT)</text>
         </g>
 
@@ -148,33 +148,33 @@ export default function AdventureWorksDiagram() {
 
         <g>
           <rect className="aw-box" x="836" y="412" width="184" height="96" rx="3" style={{ strokeDasharray: '5 3' }} />
-          <text className="aw-title" x="850" y="438">Historical orders</text>
-          <text className="aw-sub" x="850" y="460">old e-commerce export,</text>
-          <text className="aw-sub" x="850" y="478">already in Snowflake</text>
-          <text className="aw-small" x="850" y="498">nested JSON</text>
+          <text className="aw-title" x="850" y="438">Shipping methods</text>
+          <text className="aw-sub" x="850" y="460">lookup table,</text>
+          <text className="aw-sub" x="850" y="478">loaded as a dbt seed</text>
+          <text className="aw-small" x="850" y="498">ship_method.csv</text>
         </g>
 
         <g>
           <rect className="aw-hot" x="1040" y="190" width="152" height="142" rx="3" />
-          <text className="aw-title" x="1054" y="216">Unified sales</text>
+          <text className="aw-title" x="1054" y="216">Live sales</text>
           <text className="aw-title" x="1054" y="236">orders</text>
-          <text className="aw-sub" x="1054" y="258">old + new orders,</text>
-          <text className="aw-sub" x="1054" y="276">same tests and</text>
-          <text className="aw-sub" x="1054" y="294">reports as before</text>
-          <text className="aw-small" x="1054" y="320">UNION ALL</text>
-          <text className="aw-live" x="1184" y="320" textAnchor="end">+{sim.unifiedOrders.toLocaleString()}</text>
+          <text className="aw-sub" x="1054" y="258">one row per order,</text>
+          <text className="aw-sub" x="1054" y="276">with its shipping</text>
+          <text className="aw-sub" x="1054" y="294">method added</text>
+          <text className="aw-small" x="1054" y="320">LEFT JOIN</text>
+          <text className="aw-live" x="1184" y="320" textAnchor="end">+{sim.modeledOrders.toLocaleString()}</text>
         </g>
 
-        <Flow id="rebuild-unified" d="M1020 200 C 1030 200, 1028 240, 1036 240" />
-        <Flow id="hist-unified" d="M1020 460 C 1032 460, 1026 290, 1036 290" />
+        <Flow id="rebuild-sales" d="M1020 200 C 1030 200, 1028 240, 1036 240" />
+        <Flow id="ship-sales" d="M1020 460 C 1032 460, 1026 290, 1036 290" />
 
         <g>
           <rect className="aw-box" x="1040" y="396" width="152" height="96" rx="3" />
           <text className="aw-title" x="1054" y="422">30-day sales</text>
-          <text className="aw-title" x="1054" y="442">by country</text>
+          <text className="aw-title" x="1054" y="442">by territory</text>
           <text className="aw-sub" x="1054" y="466">dashboard model</text>
         </g>
-        <Flow id="unified-dash" d="M1116 332 L1116 392" />
+        <Flow id="sales-dash" d="M1116 332 L1116 392" />
 
       </svg>
       <p className="awd-status">

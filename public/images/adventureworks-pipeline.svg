@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 560" width="1240" height="560" role="img" aria-labelledby="t d">
   <title id="t">AdventureWorks real-time sales pipeline</title>
-  <desc id="d">A data generator writes orders to PostgreSQL and chat logs to MongoDB. A Python processor polls both every 10 seconds, extracts rows newer than each source's watermark, and uploads CSV or JSON batches to three Snowflake stages. Snowflake tasks copy the stages into raw tables every minute and then clear them. dbt rebuilds new orders into the nested historical shape, unions them with historical orders, cleans chat logs, and feeds a 30-day sales by country dashboard model.</desc>
+  <desc id="d">A data generator writes orders to PostgreSQL and chat logs to MongoDB. A Python processor polls both every 10 seconds, extracts rows newer than each source's watermark, and uploads CSV or JSON batches to three Snowflake stages. One Snowflake task checks every minute and, only when new files have arrived, copies them into raw tables and clears them. dbt nests each order's line items, keeps the latest version, adds the shipping method, cleans chat logs, and feeds a 30-day sales by territory dashboard model.</desc>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M0 0 L10 5 L0 10 z" fill="#15120f"/>
@@ -85,7 +85,7 @@
 
   <!-- ===== Zone B: Snowflake ===== -->
   <rect class="zone" x="440" y="60" width="780" height="480" rx="4"/>
-  <text class="zlabel" x="456" y="84">SNOWFLAKE · KOALA_DB</text>
+  <text class="zlabel" x="456" y="84">SNOWFLAKE · ADVENTURE_DB</text>
 
   <!-- stages -->
   <rect class="box" x="460" y="104" width="150" height="64" rx="3"/>
@@ -121,12 +121,12 @@
   <path class="flow" d="M610 226 L646 226"/>
   <path class="flow" d="M610 316 L646 316"/>
 
-  <!-- tasks note -->
+  <!-- task note -->
   <rect class="note" x="460" y="384" width="340" height="98" rx="3"/>
-  <text class="title" x="476" y="410">Snowflake tasks, every minute</text>
-  <text class="sub" x="476" y="432">COPY INTO each raw table, then a child task</text>
-  <text class="sub" x="476" y="452">(chained with AFTER) REMOVEs the stage files,</text>
-  <text class="small" x="476" y="472">so no file is loaded twice</text>
+  <text class="title" x="476" y="410">One Snowflake task, every minute</text>
+  <text class="sub" x="476" y="432">Skips the run when no new files have arrived,</text>
+  <text class="sub" x="476" y="452">so quiet minutes use no warehouse credits</text>
+  <text class="small" x="476" y="472">COPY INTO, then PURGE clears the files</text>
 
   <!-- dbt region -->
   <rect class="zone" x="820" y="96" width="384" height="430" rx="4" style="stroke-dasharray: 2 4;"/>
@@ -136,7 +136,7 @@
   <rect class="hot" x="836" y="132" width="184" height="104" rx="3"/>
   <text class="title" x="850" y="158">Rebuild orders</text>
   <text class="sub" x="850" y="180">nest each order's line items,</text>
-  <text class="sub" x="850" y="198">matching the old format</text>
+  <text class="sub" x="850" y="198">keep the latest version</text>
   <text class="small" x="850" y="222">ARRAY_AGG(OBJECT_CONSTRUCT)</text>
 
   <path class="flow" d="M800 136 C 818 136, 812 168, 832 168"/>
@@ -148,21 +148,21 @@
   <text class="sub" x="850" y="332">parse JSON, tidy text fields</text>
   <path class="flow" d="M800 316 L832 316"/>
 
-  <!-- historical -->
+  <!-- shipping methods -->
   <rect class="box" x="836" y="412" width="184" height="96" rx="3" style="stroke-dasharray: 5 3;"/>
-  <text class="title" x="850" y="438">Historical orders</text>
-  <text class="sub" x="850" y="460">old e-commerce export,</text>
-  <text class="sub" x="850" y="478">already in Snowflake</text>
-  <text class="small" x="850" y="498">nested JSON</text>
+  <text class="title" x="850" y="438">Shipping methods</text>
+  <text class="sub" x="850" y="460">lookup table,</text>
+  <text class="sub" x="850" y="478">loaded as a dbt seed</text>
+  <text class="small" x="850" y="498">ship_method.csv</text>
 
-  <!-- unified -->
+  <!-- live sales orders -->
   <rect class="hot" x="1040" y="190" width="152" height="142" rx="3"/>
-  <text class="title" x="1054" y="216">Unified sales</text>
+  <text class="title" x="1054" y="216">Live sales</text>
   <text class="title" x="1054" y="236">orders</text>
-  <text class="sub" x="1054" y="258">old + new orders,</text>
-  <text class="sub" x="1054" y="276">same tests and</text>
-  <text class="sub" x="1054" y="294">reports as before</text>
-  <text class="small" x="1054" y="320">UNION ALL</text>
+  <text class="sub" x="1054" y="258">one row per order,</text>
+  <text class="sub" x="1054" y="276">with its shipping</text>
+  <text class="sub" x="1054" y="294">method added</text>
+  <text class="small" x="1054" y="320">LEFT JOIN</text>
 
   <path class="flow" d="M1020 200 C 1030 200, 1028 240, 1036 240"/>
   <path class="flow" d="M1020 460 C 1032 460, 1026 290, 1036 290"/>
@@ -170,7 +170,7 @@
   <!-- dashboard -->
   <rect class="box" x="1040" y="396" width="152" height="96" rx="3"/>
   <text class="title" x="1054" y="422">30-day sales</text>
-  <text class="title" x="1054" y="442">by country</text>
+  <text class="title" x="1054" y="442">by territory</text>
   <text class="sub" x="1054" y="466">dashboard model</text>
   <path class="flow" d="M1116 332 L1116 392"/>
 </svg>
