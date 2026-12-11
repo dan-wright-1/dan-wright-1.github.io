@@ -65,7 +65,7 @@ export default async function WorkPage({ params }: { params: Promise<{ slug: str
 
   const architecture = figure && (
     <section className="work-section">
-      <h2>Architecture</h2>
+      <h2>{p.architectureTitle ?? "Architecture"}</h2>
       <figure className="work-diagram">
         {live ? (
           <div className="work-diagram-frame work-diagram-frame--live">

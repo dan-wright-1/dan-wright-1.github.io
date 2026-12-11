@@ -37,6 +37,7 @@ export default function ProjectCard({ index, project: p }: { index: number; proj
                 ) : (
                   p.stack.slice(0, 3).map((s) => <li key={s}>{s}</li>)
                 )}
+                {p.cardTag && <li className="pc-tag">{p.cardTag}</li>}
               </ul>
               <span className="pc-hint" style={{ "--hint-bg": p.bg, "--hint-fg": p.fg } as CSSProperties}>
                 Case study <span className="pc-arrow" aria-hidden="true">→</span>

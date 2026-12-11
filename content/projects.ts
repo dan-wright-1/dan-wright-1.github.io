@@ -24,6 +24,8 @@ export type Project = {
   liveNote?: string;
   /** Shown as a badge, e.g. "In progress". */
   status?: string;
+  /** Short status tag on the front of the home card, for work that isn't built yet. */
+  cardTag?: string;
   /** True while the write-up is still placeholder copy. */
   placeholder?: boolean;
 
@@ -32,6 +34,8 @@ export type Project = {
   facts: { label: string; value: string }[];
   metrics: { value: string; label: string }[];
   problem: string[];
+  /** Heading above the diagram; defaults to "Architecture". */
+  architectureTitle?: string;
   flowTitle: string;
   flow: Step[];
   highlights: Step[];
@@ -44,71 +48,80 @@ export type Project = {
 };
 
 export const projects: Project[] = [
+  // Audited against the NorthStar-Platform repo on 2026-12-10. On Snowflake, only the
+  // resource monitor (snowflake/probes/01) exists and is tested; the rest is snowflake/PLAN.md.
+  // Keep Snowflake copy in the future tense until the repo shows the piece working.
   {
     slug: "snowflake-ify",
-    title: "How I Snowflake-ified the NorthStar AI Platform",
+    title: "NorthStar AI Platform on Snowflake",
     kicker: "Cloud architecture",
-    status: "Snowflake build in progress",
+    status: "AWS built · Snowflake planned",
+    cardTag: "Snowflake planned",
     blurb:
-      "A retail AI platform built on AWS (Terraform, Glue, Feature Store, an XGBoost churn model and a policy-bound agent), now being rebuilt natively on Snowflake to compare the two architectures on the same outcomes.",
-    stack: ["AWS", "Snowflake", "Terraform", "Glue", "SageMaker", "MLflow", "Bedrock"],
-    stat: { value: "2 stacks", label: "same business outcomes, each built the native way" },
+      "A retail AI platform I built on AWS (Terraform, Glue, Feature Store, an XGBoost churn model and a policy-bound agent), and my plan to rebuild it natively on Snowflake and compare the two on the same outcomes.",
+    stack: ["AWS", "Terraform", "Glue", "SageMaker", "MLflow", "Bedrock"],
+    stat: { value: "2 stacks", label: "one built on AWS, one planned on Snowflake, held to the same outcomes" },
     bg: "#2b3cff",
     fg: "#ffffff",
     repo: "NorthStar-Platform",
     tagline:
-      "NorthStar, a fictional retailer, needed to bring their business tech into its competitive era: **a churn prediction model** that gives marketing **a weekly list of customers likely to leave** and a customer service agent supported by RAG that **strictly enforces refund and credit policy**. The class had us build it on AWS, and I’m **rebuilding it on Snowflake** to showcase the easier, managed platform version.",
+      "NorthStar, a fictional retailer, needed to bring their business tech into its competitive era: **a churn prediction model** that gives marketing **a weekly list of customers likely to leave** and a customer service agent supported by RAG that **strictly enforces refund and credit policy**. The class had us build it on AWS, and I’m **planning a rebuild on Snowflake** to showcase the easier, managed platform version.",
     facts: [
-      { label: "Context", value: "CS 401R, BYU (AWS build) + independent Snowflake track" },
-      { label: "Role", value: "Sole builder: infrastructure, data, models, agent, evaluation" },
-      { label: "Status", value: "AWS Labs 1–3 complete · Snowflake rebuild underway" },
+      { label: "Context", value: "CS 401R, BYU (AWS build) + independent Snowflake plan" },
+      { label: "Role", value: "Sole builder on AWS: infrastructure, data, models, agent, evaluation" },
+      { label: "Built on AWS", value: "Data pipeline, churn model, agent and a test deployment" },
+      { label: "Built on Snowflake", value: "A tested spending guardrail. Everything else is designed, not built" },
     ],
     metrics: [
       { value: "$128.5M", label: "is lost to customers leaving every year at NorthStar: the problem this platform targets" },
-      { value: "22% → 74%", label: "of the customers marketing reaches out to are actually about to leave: today’s untargeted outreach vs the model’s list" },
-      { value: "1 in 3", label: "of all the customers about to leave are on the model’s short list, which covers just 10% of the customer base" },
+      { value: "22% → 74%", label: "of the customers marketing would contact are actually about to leave: picking at random vs using the model’s list (AWS build, tested on 3,000 customers it had never seen)" },
+      { value: "1 in 3", label: "of all the customers about to leave made the model’s short list in that same test, and the list covers just 10% of customers" },
     ],
     problem: [
-      "NorthStar is a fictional retailer whose point-of-sale, e-commerce, CRM and loyalty data already land in a Snowflake warehouse every night. The course set that aside and had us build the AI platform on AWS: a governed data lake, customer features, a weekly churn list for marketing, and a customer-service agent that has to follow refund and credit policy.",
-      "Building on AWS meant copying every customer record out of Snowflake into S3, then keeping a second pipeline, a second set of permissions and eleven separately configured, separately billed AWS services in sync. That is a lot to run, secure and pay for, just to reach data that was already in one place.",
-      "For a company that already runs Snowflake, the realistic choice is to build where the data lives: one copy of the data, one set of access rules, no network layer to design, and skills the team already has. Snowflake itself runs on AWS, so the real decision is AWS services wired together by hand versus Snowflake’s managed ones. My rebuild tests that with working code, matching the AWS version’s business results rather than copying its architecture.",
+      "NorthStar is a fictional retailer whose point-of-sale, e-commerce, CRM and loyalty data already land in a Snowflake warehouse every night. The course set that aside and had us build the AI platform on AWS: a governed data lake, customer features, a churn model to tell marketing who is about to leave, and a customer-service agent that has to follow refund and credit policy.",
+      "For a real NorthStar, that design would mean copying every customer record out of Snowflake into S3, then keeping a second pipeline, a second set of permissions and the eleven AWS services I had to configure in sync. That is a lot to run, secure and pay for, just to reach data that was already in one place.",
+      "For a company that already runs Snowflake, the realistic choice is to build where the data lives: one copy of the data, one set of access rules, no network layer to design, and skills the team already has. Snowflake itself runs on AWS, so the real decision is AWS services wired together by hand versus Snowflake’s managed ones. My plan is to test that with working code, aiming to match the AWS version’s business results rather than copy its architecture.",
     ],
-    flowTitle: "The AWS build",
+    architectureTitle: "The planned Snowflake architecture",
+    flowTitle: "What I built on AWS",
     flow: [
       { title: "Infrastructure as code", detail: "Terraform modules for VPC, S3, IAM, SageMaker, Glue and Feature Store, with remote state and a LocalStack environment for testing without a bill." },
       { title: "Governed storage", detail: "S3 zones for raw, processed and features, with lifecycle rules per prefix and least-privilege roles for data engineering, ML and monitoring." },
       { title: "Glue ETL", detail: "A crawler catalogs about 163k raw transactions. One job cleans, casts, imputes and deduplicates them; a second builds 11 RFM features per customer." },
       { title: "Feature Store", detail: "One row per customer (16 feature definitions) with an online and an offline store. Labels come only from a 90-day window after the cutoff, so nothing leaks." },
       { title: "Churn model", detail: "XGBoost trained from the Feature Store, tracked in MLflow, compared against logistic regression and an MLP, and registered as pending manual approval." },
-      { title: "Policy-bound agent", detail: "A customer-service agent on Bedrock AgentCore, with tools behind a gateway and a Cedar policy engine capping refunds and credits." },
+      { title: "Policy-bound agent", detail: "A customer-service agent on Bedrock AgentCore. Its return tool refuses final-sale and out-of-window items, and a Cedar policy engine blocks any single credit over $50." },
     ],
     comparison: {
-      caption: "Where the two platforms differ",
-      headers: ["", "AWS (built)", "Snowflake (in progress)"],
+      caption: "Built on AWS vs planned on Snowflake",
+      headers: ["", "AWS (what I built)", "Snowflake (what’s planned)"],
       rows: [
-        ["Shape", "Assemble separate services (S3, Glue, IAM, VPC, SageMaker) and wire them together", "One platform; create objects inside it (databases, warehouses, roles, tasks, models)"],
-        ["Security boundary", "Network topology (VPC, subnets, security groups) plus IAM JSON", "Identity and role grants; there is no network layer to design"],
-        ["Data movement", "Copy the warehouse into S3 and keep a second pipeline running", "None: the data is already there"],
-        ["Governance", "IAM and CloudWatch; column masking would need Lake Formation", "Grants, masking policies and data metric functions in one model"],
-        ["Credit cap on the agent", "Cedar checks each call on its own, so two $40 credits both pass", "A procedure checks the running total in a ledger and writes in the same transaction"],
-        ["Weekly churn list", "Endpoint or batch transform, then copy the scores back", "A scheduled task writes a table marketing already reads"],
-        ["Model approval", "Registry has a built-in pending-approval state", "Weak spot: needs an approver-only alias, still to be tested"],
-        ["Billing", "Per service: instance-hours, DPU-hours, GB-months, tokens", "Credits: compute starts and stops per second"],
+        ["Shape", "Separate services (S3, Glue, IAM, VPC, SageMaker) wired together", "One platform, with databases, warehouses, roles, tasks and models to be created inside it"],
+        ["Security boundary", "Network topology (VPC, subnets, security groups) plus IAM JSON", "Identity and role grants; there would be no network layer to design"],
+        ["Data movement", "Raw files loaded into S3; a real NorthStar would copy its warehouse there and keep a second pipeline running", "None planned: the case assumes the data already lives in Snowflake"],
+        ["Governance", "IAM and CloudWatch; column masking would need Lake Formation", "Grants, masking policies and data quality checks in one place; scheduled checks need a paid account"],
+        ["Credit cap on the agent", "Cedar checks each call on its own, so two $40 credits both pass", "A procedure would check the running total in a ledger and write in the same transaction, closing that gap"],
+        ["Weekly churn list", "Not built. I deployed a live endpoint instead, then concluded a weekly batch job fits better", "A scheduled task would write a table marketing can already read"],
+        ["Model approval", "Registry has a built-in pending-approval state", "Weak spot: would need an approver-only alias, still to be tested"],
+        ["Spending cap", "Budgets alert but don’t stop anything on their own", "Built and tested: the cap shut compute off and blocked a restart, about 15 minutes late"],
+        ["Billing", "Per service: instance-hours, DPU-hours, GB-months, tokens", "Credits: compute is billed per second while it runs"],
       ],
     },
     scenarios: [
-      { name: "NorthStar as written", answer: "Build on Snowflake", why: "No data copying, one governance model, and the team already runs it." },
+      { name: "NorthStar as written", answer: "Build on Snowflake", why: "My working answer until the rebuild tests it: no data copying, one governance model, and the team already runs it." },
       { name: "Greenfield", answer: "Depends on the workload", why: "Snowflake for SQL-first, tabular ML with low ops; AWS for custom models and real-time systems." },
       { name: "AWS-mature org", answer: "Stay on AWS", why: "Switching costs land first and benefits later; a shared Iceberg layer may beat a full move." },
     ],
     highlights: [
-      { title: "Outcome parity, not feature parity", detail: "Both builds must pass the same tests: the role boundary holds, the feature set hashes identically across 9,999 customers, and model metrics land within tolerance." },
-      { title: "Honest evaluation", detail: "Paired bootstrap confidence intervals, a per-tier breakdown that names the weakest segment, and a note where a tier is too small to conclude anything." },
+      { title: "Outcome parity, not feature parity", detail: "The plan holds the Snowflake rebuild to tests set by the AWS results: roles can’t read data they shouldn’t, the features for all 9,999 customers come out identical, and the model scores within an agreed tolerance." },
+      { title: "Honest evaluation", detail: "On the AWS model: paired bootstrap confidence intervals, a per-tier breakdown that names the weakest segment, and a note where a tier is too small to conclude anything." },
       { title: "Leakage-free features", detail: "A fixed cutoff date separates the observation window from the outcome window, so the model never sees the future it predicts." },
-      { title: "Cost discipline", detail: "Teardown scripts remove what Terraform can't see (the NAT Gateway bills hourly), and a scanner checks the whole git history for committed credentials." },
+      { title: "Cost discipline", detail: "Teardown scripts remove what Terraform can't see (such as a SageMaker file system that keeps billing), and a scanner checks the whole git history for committed credentials." },
     ],
     next: [
-      "Rebuild Labs 1–3 on Snowflake against the same acceptance tests.",
+      "Build the foundation on Snowflake: raw data, cleaning, roles and customer features, checked against the AWS output.",
+      "Retrain the churn model there and schedule the weekly list for marketing.",
+      "Build the service agent on Cortex, with the credit cap enforced on the running total.",
       "Add metered cost at NorthStar scale to the comparison.",
       "Write the recommendation to NorthStar's CDO and CFO.",
     ],
