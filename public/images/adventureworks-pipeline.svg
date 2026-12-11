@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 560" width="1240" height="560" role="img" aria-labelledby="t d">
   <title id="t">AdventureWorks real-time sales pipeline</title>
-  <desc id="d">A data generator writes orders to PostgreSQL and chat logs to MongoDB. A Python processor polls both every 10 seconds, extracts rows newer than each source's watermark, and uploads CSV or JSON batches to three Snowflake stages. Snowflake tasks copy the stages into raw tables every minute and then clear them. dbt rebuilds new orders into the nested historical shape, unions them with historical orders, cleans chat logs, and feeds a 30-day sales by country dashboard model.</desc>
+  <desc id="d">A data generator writes orders to PostgreSQL and chat logs to MongoDB. A Python processor polls both every 10 seconds, extracts rows newer than each source's watermark, and uploads CSV or JSON batches to three Snowflake stages. Snowflake tasks copy the stages into raw tables every minute and then clear them. dbt rebuilds new orders into the nested historical shape, unions them with historical orders, cleans chat logs, and feeds a 30-day sales by country dashboard query.</desc>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M0 0 L10 5 L0 10 z" fill="#15120f"/>
@@ -171,6 +171,6 @@
   <rect class="box" x="1040" y="396" width="152" height="96" rx="3"/>
   <text class="title" x="1054" y="422">30-day sales</text>
   <text class="title" x="1054" y="442">by country</text>
-  <text class="sub" x="1054" y="466">dashboard model</text>
+  <text class="sub" x="1054" y="466">dashboard query</text>
   <path class="flow" d="M1116 332 L1116 392"/>
 </svg>
