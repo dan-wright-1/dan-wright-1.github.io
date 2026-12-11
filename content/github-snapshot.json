@@ -50,9 +50,9 @@
    "fork": false
   },
   {
-   "name": "multi-source-data-pipeline-adventureworks",
+   "name": "adventureworks-realtime-pipeline",
    "description": "Real-time data pipeline: PostgreSQL & MongoDB → Dockerized Python processor → Snowflake → dbt",
-   "html_url": "https://github.com/dan-wright-1/multi-source-data-pipeline-adventureworks",
+   "html_url": "https://github.com/dan-wright-1/adventureworks-realtime-pipeline",
    "homepage": null,
    "language": "Python",
    "topics": [
@@ -66,7 +66,7 @@
     "snowflake"
    ],
    "stargazers_count": 0,
-   "pushed_at": "2026-10-04T22:30:49Z",
+   "pushed_at": "2026-12-11T17:40:20Z",
    "default_branch": "main",
    "fork": false
   },

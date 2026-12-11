@@ -180,7 +180,7 @@ export const projects: Project[] = [
     stat: { value: "10s", label: "source polling, incremental and restart-safe" },
     bg: "#ff4d1c",
     fg: "#15120f",
-    repo: "multi-source-data-pipeline-adventureworks",
+    repo: "adventureworks-realtime-pipeline",
     figure: {
       src: "/images/adventureworks-pipeline.svg",
       caption: "Where each order and chat log goes, from the source databases to the dashboard",
