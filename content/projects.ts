@@ -175,7 +175,7 @@ export const projects: Project[] = [
     title: "AdventureWorks: A Real-Time Sales Data Pipeline",
     kicker: "Data engineering",
     blurb:
-      "Moves live orders and support chats from PostgreSQL and MongoDB into Snowflake, then merges them with historical sales in dbt so old reports keep working.",
+      "Moves new orders and support chats from PostgreSQL and MongoDB into Snowflake, then merges them with historical sales in dbt so old reports keep working.",
     stack: ["Python", "Docker", "PostgreSQL", "MongoDB", "Snowflake", "dbt"],
     stat: { value: "10s", label: "source polling, incremental and restart-safe" },
     bg: "#ff4d1c",
@@ -186,18 +186,18 @@ export const projects: Project[] = [
       caption: "Where each order and chat log goes, from the source databases to the dashboard",
       width: 1240,
       height: 560,
-      alt: "Pipeline diagram. In Docker Compose, a data generator writes 50 orders every 10 seconds to PostgreSQL and chat logs to MongoDB. A Python processor polls both every 10 seconds, reads rows newer than each source's watermark, and uploads CSV or JSON batches to three Snowflake stages. Snowflake tasks copy the stages into raw tables every minute and then clear them. dbt rebuilds new orders into the nested historical format, combines them with historical orders using UNION ALL, cleans chat logs, and feeds a 30-day sales by country dashboard model.",
+      alt: "Pipeline diagram. In Docker Compose, a data generator writes 50 orders every 10 seconds to PostgreSQL and chat logs to MongoDB. A Python processor polls both every 10 seconds, reads rows newer than each source's watermark, and uploads CSV or JSON batches to three Snowflake stages. Snowflake tasks copy the stages into raw tables every minute and then clear them. dbt rebuilds new orders into the nested historical format, combines them with historical orders using UNION ALL, cleans chat logs, and feeds a 30-day sales by country dashboard query.",
     },
     tagline:
-      "A **real-time pipeline** that moves a retailer’s new orders and customer-support chats from its operational databases into the data warehouse **within about a minute**, so analysts stop working from last year’s numbers. New data lands in the same shape as the old, so **every existing report kept working without a rewrite**.",
+      "A **near-real-time pipeline** that moves a retailer’s new orders and customer-support chats from its operational databases into the data warehouse’s raw tables **within about a minute**, so analysts stop working from last year’s numbers. dbt then reshapes the new data to match the old, so **every existing report kept working without a rewrite**.",
     facts: [
       { label: "Context", value: "IS 566: Data Engineering, BYU (final project)" },
       { label: "Role", value: "Sole developer" },
-      { label: "Run it", value: "One docker compose up, plus a Snowflake account" },
+      { label: "Runs on", value: "Docker Compose locally, loading into Snowflake" },
     ],
     metrics: [
       { value: "10s", label: "between extracts from PostgreSQL and MongoDB" },
-      { value: "1 min", label: "between scheduled Snowflake loads" },
+      { value: "1 min", label: "between scheduled Snowflake loads into the raw tables" },
       { value: "0", label: "downstream models rewritten to support the new data" },
     ],
     problem: [
@@ -210,10 +210,10 @@ export const projects: Project[] = [
       { title: "Stage", detail: "Each batch is written to CSV or JSON and uploaded to a Snowflake stage." },
       { title: "Load", detail: "Scheduled Snowflake tasks, chained with AFTER, copy staged files into raw tables every minute and then clear the stage." },
       { title: "Transform", detail: "dbt rebuilds each order's line items as a nested array that matches the historical format, then unions old and new orders." },
-      { title: "Report", detail: "One sales table covers both, with a 30-day sales-by-country dashboard on top." },
+      { title: "Report", detail: "dbt builds one sales table covering both, and a 30-day sales-by-country query sits on top for the dashboard." },
     ],
     highlights: [
-      { title: "Restart-safe extraction", detail: "Each source records its last exported row in a metadata table, so a restart never re-sends old data." },
+      { title: "Restart-safe extraction", detail: "Each source records its last exported row in a metadata table, so a restart picks up where it left off instead of re-sending everything." },
       { title: "Matching the old shape", detail: "ARRAY_AGG(OBJECT_CONSTRUCT(...)) rebuilds new orders into the nested structure the historical data uses." },
       { title: "Semi-structured data", detail: "Chat logs land as raw VARIANT JSON and are parsed and standardized in dbt." },
       { title: "Tested layers", detail: "Sources feed base, staging and intermediate models, with data tests on keys, relationships and business rules." },

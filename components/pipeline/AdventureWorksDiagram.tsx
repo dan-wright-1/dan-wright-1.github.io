@@ -26,7 +26,7 @@ export default function AdventureWorksDiagram() {
           A data generator writes orders to PostgreSQL and chat logs to MongoDB. A Python processor polls both every 10
           seconds and uploads CSV or JSON batches to three Snowflake stages. Snowflake tasks copy the stages into raw
           tables every minute and clear them. dbt rebuilds new orders into the nested historical shape, unions them with
-          historical orders, cleans chat logs, and feeds a 30-day sales by country dashboard model. Rows and batches
+          historical orders, cleans chat logs, and feeds a 30-day sales by country dashboard query. Rows and batches
           stream continuously along the arrows.
         </desc>
         <defs>
@@ -172,7 +172,7 @@ export default function AdventureWorksDiagram() {
           <rect className="aw-box" x="1040" y="396" width="152" height="96" rx="3" />
           <text className="aw-title" x="1054" y="422">30-day sales</text>
           <text className="aw-title" x="1054" y="442">by country</text>
-          <text className="aw-sub" x="1054" y="466">dashboard model</text>
+          <text className="aw-sub" x="1054" y="466">dashboard query</text>
         </g>
         <Flow id="unified-dash" d="M1116 332 L1116 392" />
 

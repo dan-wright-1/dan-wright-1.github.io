@@ -107,11 +107,11 @@ export function usePipelineSim(active: boolean): SimState {
         later(TICK_MS * 0.75, () => {
           const merged = pendingOrders.current;
           pendingOrders.current = 0;
-          fire('transform', `${merged} new orders merged`, 'dbt: nest line items, UNION ALL with history', (s) => ({
+          fire('transform', `${merged} new orders merged`, 'dbt build: nest line items, UNION ALL with history', (s) => ({
             unifiedOrders: s.unifiedOrders + merged,
           }));
         });
-        later(TICK_MS * 0.9, () => fire('report', '30-day sales by country refreshed', 'dashboard model', () => ({})));
+        later(TICK_MS * 0.9, () => fire('report', '30-day sales by country refreshed', 'dashboard query', () => ({})));
       }
     };
 
